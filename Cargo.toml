@@ -1,0 +1,12 @@
+[package]
+name = "mornye-rpc"
+version = "0.0.1"
+edition = "2024"
+
+[dependencies]
+catbox = "0.8.2"
+discord-rich-presence = "1.1.0"
+image = "0.25.10"
+imgbb = "1.4.0"
+media-remote = "0.5.2"
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
