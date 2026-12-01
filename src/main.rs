@@ -1,7 +1,7 @@
 use std::time::Duration;
 use media_remote::NowPlayingPerl;
 use discord_rich_presence::{activity, DiscordIpc, DiscordIpcClient};
-use imgbb::ImgBB;
+use catbox::*;
 use std::io::Cursor;
 use image::ImageFormat;
 use std::hash::{Hash, Hasher};
@@ -21,10 +21,6 @@ async fn main() {
     let mut client = DiscordIpcClient::new("1576854065940533332");
     client.connect().unwrap();
     println!("Connected to Discord!");
-
-    let api_key = std::env::var("IMGBB_API_KEY")
-        .expect("Missing IMGBB_API_KEY environment variable");
-    let imgbb = ImgBB::new(api_key);
 
     let np = NowPlayingPerl::new();
     let mut p_state: Option<MediaState> = None;
@@ -91,21 +87,21 @@ async fn main() {
                     if artwork_changed {
                         println!("Album artwork changed!");
 
-                        match imgbb.upload_bytes(&image_bytes).await {
-                            Ok(response) => {
-                                match response.data.and_then(|data| data.url) {
-                                    Some(url) => {
-                                        println!("Uploaded artwork: {}", url);  
+                        match std::fs::write("artwork.png", &image_bytes) {
+                            Ok(()) => {
+                                match catbox::file::from_file("artwork.png", None).await {
+                                    Ok(url) => {
+                                        println!("Uploaded artwork: {}", url);
                                         previous_art_url = Some(url);
                                         previous_art_hash = Some(hash);
                                     }
-                                    None => {
-                                        println!("ImgBB returned no image URL.");
+                                    Err(error) => {
+                                        println!("Artwork upload failed: {}", error);
                                     }
                                 }
                             }
                             Err(error) => {
-                                println!("Artwork upload failed: {}", error);
+                                println!("Could not save artwork: {}", error);
                             }
                         }
                     }
