@@ -10,15 +10,8 @@ A macOS Rich Presence Client for [Mornye](https://mornye.com).
 
 ## Setup
 
-1. Get an [ImgBB API Key](https://imgbb.com).
-2. Set an environment variable called `IMGBB_API_KEY` by running the following command in your Terminal:
-
-   ```bash
-   export IMGBB_API_KEY="api_key"
-   ```
-
-3. Create a new [Discord Application](https://discord.com/developers/applications) and copy its Application ID into the code (or use mine, I really don't care).
-4. Run it!
+1. Download the latest executable from [Releases](https://github.com/muz011/Mornye-RPC/releases).
+2. Run it! (This step doesn't (partially) work on Windows and Linux.. yet!)
 
 ## Disclaimer
 
