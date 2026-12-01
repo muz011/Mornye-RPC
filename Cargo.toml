@@ -4,6 +4,7 @@ version = "0.0.1"
 edition = "2024"
 
 [dependencies]
+catbox = "0.8.2"
 discord-rich-presence = "1.1.0"
 image = "0.25.10"
 media-remote = "0.5.2"
