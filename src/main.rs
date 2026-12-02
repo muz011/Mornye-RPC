@@ -25,6 +25,7 @@ async fn main() {
     let np = NowPlayingPerl::new();
     let mut p_state: Option<MediaState> = None;
     let mut previous_elapsed: Option<f64> = None;
+    let mut resume_grace = 0;
     let mut previous_art_hash: Option<u64> = None;
     let mut previous_art_url: Option<String> = None;
 
@@ -40,23 +41,35 @@ async fn main() {
                     bundle_id: info.bundle_id.clone(),
                     is_playing: info.is_playing,
                 };
-
+                println!("Playing: {:?}, Elapsed: {:?}", info.is_playing, info.elapsed_time);
+                let playback_changed = p_state.as_ref().and_then(|state| state.is_playing) != c_state.is_playing;
+                if playback_changed && c_state.is_playing == Some(true) {
+                    resume_grace = 2;
+                }
                 let elapsed_time = info.elapsed_time;
                 let mut repeat_detected = false;
+                let mut seek_detected = false;
                 if let Some(duration) = info.duration {
                     if let Some(previous) = previous_elapsed {
                         if let Some(current) = elapsed_time {
                             if previous > duration * 0.95 && current < 3.0 {
                                 repeat_detected = true;
                                 println!("Repeat detected!");
-                            } else {
-
+                                } else if c_state.is_playing == Some(true)
+                                    && p_state.as_ref().and_then(|state| state.is_playing) == Some(true)
+                                    && resume_grace == 0
+                                    && (current - previous).abs() > 3.0
+                                {
+                                seek_detected = true;
+                                println!("Seek detected!"); 
                             }
                         }
                     }
                 }
+                if resume_grace > 0 {
+                    resume_grace -= 1;
+                }
                 previous_elapsed = elapsed_time;
-                let playback_changed = p_state.as_ref().and_then(|state| state.is_playing) != c_state.is_playing;
                 let mut start_timestamp = None;
                 let mut end_timestamp = None;
 
@@ -125,7 +138,7 @@ async fn main() {
                     None => println!("Album artwork unavailable."),
                 }
 
-                if metadata_changed || artwork_changed || playback_changed || repeat_detected {
+                if metadata_changed || artwork_changed || playback_changed || repeat_detected || seek_detected {
                     if c_state.bundle_id.as_deref() == Some("com.zarz.mornye") {
                         println!(
                             "Sending image URL: {}",
@@ -169,14 +182,16 @@ async fn main() {
                                         previous_art_url.as_deref().unwrap_or("")
                                     )
                             );
-                        if c_state.is_playing == Some(true) {
                             activity = activity.timestamps(
                                 activity::Timestamps::new()
                                     .start(start_timestamp.unwrap())
                                     .end(end_timestamp.unwrap())
                             );
+                        if c_state.is_playing == Some(true) {
+                            client.set_activity(activity).unwrap();
+                        } else {
+                            client.clear_activity().unwrap();
                         }
-                        client.set_activity(activity).unwrap();
                         tokio::time::sleep(Duration::from_secs(1)).await;
                     }
                 }

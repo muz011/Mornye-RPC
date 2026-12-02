@@ -1232,7 +1232,7 @@ dependencies = [
 
 [[package]]
 name = "mornye-rpc"
-version = "0.0.1"
+version = "0.0.3"
 dependencies = [
  "catbox",
  "discord-rich-presence",
